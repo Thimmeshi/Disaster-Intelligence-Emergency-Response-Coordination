@@ -1,0 +1,157 @@
+{% extends "base_public.html" %}
+{% block content %}
+
+<div class="ticker-bar">
+  <div class="tag">🔴 LIVE ALERTS</div>
+  <div class="ticker-track">
+    {% for a in alerts %}
+      <span>[{{ a.level|upper }}] {{ a.message }} — {{ a.region }}</span>
+    {% endfor %}
+    {% for a in alerts %}
+      <span>[{{ a.level|upper }}] {{ a.message }} — {{ a.region }}</span>
+    {% endfor %}
+  </div>
+</div>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-eyebrow reveal"><span class="dot"></span> {{ stats.active_disasters }} active incidents being tracked nationwide</div>
+    <h1 class="reveal delay-1">One console for <span class="accent-text">disaster response</span> — from first signal to last mile.</h1>
+    <p class="lead reveal delay-2">RakshaNet fuses live weather, ground telemetry, and AI risk models into a single coordination layer for governments, hospitals, volunteers, and citizens — so the right resource reaches the right place before the situation escalates.</p>
+    <div class="hero-actions reveal delay-3">
+      <a href="{{ url_for('register') }}" class="btn btn-primary">Request platform access</a>
+      <a href="{{ url_for('login') }}?role=citizen" class="btn btn-ghost">🆘 I need emergency help</a>
+    </div>
+
+    <div class="stat-grid hero-panel reveal delay-4">
+      <div class="card">
+        <div class="card-title">Active Incidents</div>
+        <div class="card-value" style="color:var(--sig-crit);">{{ stats.active_disasters }}</div>
+        <div class="card-sub">Across {{ disasters|length }} monitored regions</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Population Affected</div>
+        <div class="card-value">{{ "{:,}".format(stats.total_affected) }}</div>
+        <div class="card-sub">Estimated from live incident radius</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Relief Shelters</div>
+        <div class="card-value" style="color:var(--sig-safe);">{{ stats.shelters }}</div>
+        <div class="card-sub">Operational across network</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pending SOS</div>
+        <div class="card-value" style="color:var(--sig-warn);">{{ stats.pending_sos }}</div>
+        <div class="card-sub">Awaiting volunteer dispatch</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="situation">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-eyebrow">Live Situation Board</div>
+      <h2>What the system is watching right now</h2>
+      <p>Every entry below is scored by the platform's AI risk models, not manually tagged — severity updates as new telemetry arrives.</p>
+    </div>
+    <div class="grid-2">
+      <div class="glass" style="padding:8px;">
+        <div class="list-scroll" style="padding:14px;">
+          {% for d in disasters %}
+          <div class="item-row spine {{ 'critical' if d.severity >= 80 else 'high' if d.severity >= 55 else 'medium' if d.severity >= 30 else 'safe' }}">
+            <div class="top">
+              <span class="title">{{ d.title }}</span>
+              <span class="badge {{ 'critical' if d.severity >= 80 else 'high' if d.severity >= 55 else 'medium' if d.severity >= 30 else 'low' }}">Severity {{ d.severity }}</span>
+            </div>
+            <div class="meta">{{ d.district }}, {{ d.state }} · {{ d.type|upper }} · {{ d.created_at }}</div>
+            <div class="desc">{{ "{:,}".format(d.affected_population) }} people estimated affected</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="glass" style="padding:20px;">
+        <div class="panel-title"><h3>Alert Feed</h3><span class="muted">live</span></div>
+        <div class="list-scroll">
+          {% for a in alerts %}
+          <div class="item-row spine {{ a.level }}">
+            <div class="top"><span class="title" style="font-size:12.5px;">{{ a.message }}</span></div>
+            <div class="meta">{{ a.region }} · {{ a.created_at.strftime('%H:%M') if a.created_at.strftime else a.created_at }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-eyebrow">The Platform</div>
+      <h2>Built around the response lifecycle, not a feature list</h2>
+      <p>Each module maps to a real decision someone has to make during a disaster — predict, coordinate, dispatch, and care.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="glass feature-card">
+        <div class="feature-icon">🌊</div>
+        <h3>AI Risk Prediction</h3>
+        <p>Trained regression models score flood and fire risk from live rainfall, terrain, and weather inputs — not static thresholds.</p>
+      </div>
+      <div class="glass feature-card">
+        <div class="feature-icon">🗺️</div>
+        <h3>Unified Live Map</h3>
+        <p>Disaster zones, hospitals, shelters, resources, and SOS requests overlaid in one operational picture.</p>
+      </div>
+      <div class="glass feature-card">
+        <div class="feature-icon">🚑</div>
+        <h3>Resource Coordination</h3>
+        <p>Track ambulance, bed, and shelter availability in real time and route requests to whoever has capacity.</p>
+      </div>
+      <div class="glass feature-card">
+        <div class="feature-icon">🆘</div>
+        <h3>Citizen SOS</h3>
+        <p>One-tap emergency requests with automatic AI triage priority, visible instantly to nearby volunteers.</p>
+      </div>
+      <div class="glass feature-card">
+        <div class="feature-icon">🎯</div>
+        <h3>Severity-Based Allocation</h3>
+        <p>A classifier trained on incident severity recommends how many ambulances, teams, and shelters an event needs.</p>
+      </div>
+      <div class="glass feature-card">
+        <div class="feature-icon">🔔</div>
+        <h3>Multi-Agency Alerts</h3>
+        <p>Government, hospital, and volunteer dashboards all read from the same live incident feed — no duplicate reporting.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="roles">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-eyebrow">Access</div>
+      <h2>Every responder gets the view they actually need</h2>
+      <p>Sign in with a role below — demo credentials are on the login screen.</p>
+    </div>
+    <div class="role-grid">
+      <a href="{{ url_for('login') }}?role=citizen" class="glass role-card">
+        <div class="role-emoji">🧍</div><h4>Citizen</h4><p>Request help, find shelters, track family</p>
+      </a>
+      <a href="{{ url_for('login') }}?role=government" class="glass role-card">
+        <div class="role-emoji">🏛️</div><h4>Government</h4><p>National command center, resource ops</p>
+      </a>
+      <a href="{{ url_for('login') }}?role=hospital" class="glass role-card">
+        <div class="role-emoji">🏥</div><h4>Hospital</h4><p>Beds, ICU, ambulance capacity</p>
+      </a>
+      <a href="{{ url_for('login') }}?role=volunteer" class="glass role-card">
+        <div class="role-emoji">🤝</div><h4>Volunteer</h4><p>Accept missions, navigate, report</p>
+      </a>
+      <a href="{{ url_for('login') }}?role=admin" class="glass role-card">
+        <div class="role-emoji">⚙️</div><h4>Admin</h4><p>Full platform oversight</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

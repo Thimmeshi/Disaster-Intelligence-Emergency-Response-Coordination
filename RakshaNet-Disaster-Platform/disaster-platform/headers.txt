@@ -1,0 +1,18 @@
+HTTP/1.1 302 FOUND
+Server: Werkzeug/3.0.3 Python/3.14.3
+Date: Sat, 08 Aug 2026 08:58:50 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 207
+Location: /dashboard
+Vary: Cookie
+Set-Cookie: session=.eJwdyDEOgzAQBMCvWFufUlH5CykpUiCELs4iEIct-XAaxN9RMuWcmGZTX-iIw4lwIA7wlhLdIXjRUtkZ3po2CX3mog-M1yjIuhMR_wrPZpvWvEJQi_3-W6zlg6wQNGed1g9id90NGiT1.anbvyg.kMZt1ADq8gZhDOA3DXaW_tdBxrk; HttpOnly; Path=/
+Connection: close
+
+HTTP/1.1 405 METHOD NOT ALLOWED
+Server: Werkzeug/3.0.3 Python/3.14.3
+Date: Sat, 08 Aug 2026 08:58:50 GMT
+Content-Type: text/html; charset=utf-8
+Allow: GET, HEAD, OPTIONS
+Content-Length: 153
+Connection: close
+

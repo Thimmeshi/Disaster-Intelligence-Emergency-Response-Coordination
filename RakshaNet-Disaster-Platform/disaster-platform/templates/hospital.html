@@ -1,0 +1,72 @@
+{% extends "base_app.html" %}
+{% block title %}Hospital Ops — RakshaNet{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Hospital Operations</h1>
+    <p>Update capacity in real time so command center and volunteers can route patients accurately.</p>
+  </div>
+</div>
+
+{% for h in hospitals %}
+<div class="glass" style="padding:22px; margin-bottom:16px;" data-hid="{{ h.id }}">
+  <div class="panel-title">
+    <h3>{{ h.name }}</h3>
+    <span class="muted mono">{{ h.city }}</span>
+  </div>
+  <div class="grid-3" style="gap:14px; margin-bottom:16px;">
+    <div class="card">
+      <div class="card-title">General Beds</div>
+      <div class="card-value" style="color:var(--sig-safe);">{{ h.available_beds }}<span style="font-size:16px; color:var(--text-2);"> / {{ h.total_beds }}</span></div>
+      <input type="range" min="0" max="{{ h.total_beds }}" value="{{ h.available_beds }}" class="hospital-input" data-field="available_beds" style="width:100%; margin-top:10px;">
+    </div>
+    <div class="card">
+      <div class="card-title">ICU Beds</div>
+      <div class="card-value" style="color:var(--sig-warn);">{{ h.icu_available }}<span style="font-size:16px; color:var(--text-2);"> / {{ h.icu_beds }}</span></div>
+      <input type="range" min="0" max="{{ h.icu_beds }}" value="{{ h.icu_available }}" class="hospital-input" data-field="icu_available" style="width:100%; margin-top:10px;">
+    </div>
+    <div class="card">
+      <div class="card-title">Ambulances</div>
+      <div class="card-value" style="color:var(--sig-info);">{{ h.ambulances_available }}<span style="font-size:16px; color:var(--text-2);"> / {{ h.ambulances_total }}</span></div>
+      <input type="range" min="0" max="{{ h.ambulances_total }}" value="{{ h.ambulances_available }}" class="hospital-input" data-field="ambulances_available" style="width:100%; margin-top:10px;">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label>Blood units in stock</label><input class="input hospital-input" type="number" data-field="blood_units" value="{{ h.blood_units }}"></div>
+    <div class="form-group"><label>Doctors on duty</label><input class="input hospital-input" type="number" data-field="doctors_on_duty" value="{{ h.doctors_on_duty }}"></div>
+  </div>
+  <button class="btn btn-primary btn-sm save-hospital">Save capacity update</button>
+  <span class="save-status" style="font-size:12.5px; color:var(--sig-safe); margin-left:10px; display:none;">✓ Saved</span>
+</div>
+{% endfor %}
+
+<div class="glass" style="padding:20px;">
+  <div class="panel-title"><h3>Incoming Medical Requests</h3></div>
+  <div class="list-scroll">
+    {% for s in incoming %}
+    <div class="item-row spine {{ s.priority }}">
+      <div class="top"><span class="title">{{ s.name }}</span><span class="badge {{ s.priority }}">{{ s.priority }}</span></div>
+      <div class="meta">{{ s.phone }} · {{ s.created_at }}</div>
+      <div class="desc">{{ s.notes or "No additional notes" }}</div>
+      {% if s.photo_filename %}
+      <div style="margin-top:8px;">
+        <a href="{{ url_for('uploaded_file', filename=s.photo_filename) }}" target="_blank">
+          <img src="{{ url_for('uploaded_file', filename=s.photo_filename) }}" style="max-width:100%; max-height:200px; border-radius:8px; border:1px solid rgba(255,255,255,0.1);" alt="Live Photo" />
+        </a>
+      </div>
+      {% endif %}
+      <div class="meta" style="margin-top:6px; color:var(--sig-info);">📍 Location: {{ s.lat }}, {{ s.lng }} <a href="https://www.google.com/maps/search/?api=1&query={{ s.lat }},{{ s.lng }}" target="_blank" style="margin-left:8px; text-decoration:underline; color:inherit;">View on Map</a></div>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="btn btn-secondary btn-sm dispatch-amb-btn" style="background:var(--sig-info); color:black;" data-id="{{ s.id }}">🚑 Dispatch Ambulance</button>
+        <button class="btn btn-ghost btn-sm decline-req-btn" style="color:var(--sig-crit);" data-id="{{ s.id }}">Decline</button>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-state"><div class="ico">🏥</div><p>No incoming medical SOS requests right now.</p></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/hospital.js') }}"></script>
+{% endblock %}

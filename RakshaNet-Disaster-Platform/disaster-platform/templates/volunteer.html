@@ -1,0 +1,71 @@
+{% extends "base_app.html" %}
+{% block title %}Mission Board — RakshaNet{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Volunteer Mission Board</h1>
+    <p>Open SOS requests near you, sorted by AI-assigned priority.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="glass" style="padding:20px;">
+    <div class="panel-title"><h3>Open Requests</h3><span class="muted mono">{{ open_requests|length }} pending</span></div>
+    <div class="list-scroll" id="openRequests" style="max-height:600px;">
+      {% for s in open_requests %}
+      <div class="item-row spine {{ s.priority }}" data-sos-id="{{ s.id }}" data-lat="{{ s.lat }}" data-lng="{{ s.lng }}">
+        <div class="top"><span class="title">{{ s.request_type|capitalize }} — {{ s.name }}</span></div>
+        <div class="meta">{{ s.phone }} · {{ s.people_count }} people · {{ s.created_at }}</div>
+        <div class="desc">{{ s.notes or "No additional notes" }}</div>
+        {% if s.photo_filename %}
+        <div style="margin-top:8px;">
+          <a href="{{ url_for('uploaded_file', filename=s.photo_filename) }}" target="_blank">
+            <img src="{{ url_for('uploaded_file', filename=s.photo_filename) }}" style="max-width:100%; max-height:200px; border-radius:8px; border:1px solid rgba(255,255,255,0.1);" alt="Live Photo" />
+          </a>
+        </div>
+        {% endif %}
+        <div class="meta" style="margin-top:6px; color:var(--sig-info);">📍 Location: {{ s.lat }}, {{ s.lng }} <a href="https://www.google.com/maps/search/?api=1&query={{ s.lat }},{{ s.lng }}" target="_blank" style="margin-left:8px; text-decoration:underline; color:inherit;">View on Map</a></div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn btn-primary btn-sm accept-btn" style="align-self:flex-start;" data-id="{{ s.id }}">Accept mission</button>
+          <button class="btn btn-ghost btn-sm ai-risk-btn" data-lat="{{ s.lat }}" data-lng="{{ s.lng }}">AI Risk</button>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="ico">✅</div><p>No open requests right now. Great work out there.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="glass" style="padding:20px;">
+    <div class="panel-title"><h3>My Missions</h3></div>
+    <div class="list-scroll">
+      {% for s in my_missions %}
+      <div class="item-row spine {{ s.priority }}" data-lat="{{ s.lat }}" data-lng="{{ s.lng }}">
+        <div class="top"><span class="title">{{ s.request_type|capitalize }} — {{ s.name }}</span><span class="badge {{ s.status }}">{{ s.status }}</span></div>
+        <div class="meta">{{ s.phone }} · {{ s.people_count }} people</div>
+        <div class="desc">{{ s.notes or "No additional notes" }}</div>
+        {% if s.photo_filename %}
+        <div style="margin-top:8px;">
+          <a href="{{ url_for('uploaded_file', filename=s.photo_filename) }}" target="_blank">
+            <img src="{{ url_for('uploaded_file', filename=s.photo_filename) }}" style="max-width:100%; max-height:200px; border-radius:8px; border:1px solid rgba(255,255,255,0.1);" alt="Live Photo" />
+          </a>
+        </div>
+        {% endif %}
+        <div class="meta" style="margin-top:6px; color:var(--sig-info);">📍 Location: {{ s.lat }}, {{ s.lng }} <a href="https://www.google.com/maps/search/?api=1&query={{ s.lat }},{{ s.lng }}" target="_blank" style="margin-left:8px; text-decoration:underline; color:inherit;">View on Map</a></div>
+        {% if s.status != 'resolved' %}
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn btn-ghost btn-sm resolve-btn" style="align-self:flex-start;" data-id="{{ s.id }}">Mark resolved</button>
+          <button class="btn btn-ghost btn-sm ai-risk-btn" data-lat="{{ s.lat }}" data-lng="{{ s.lng }}">AI Risk</button>
+        </div>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="ico">📋</div><p>Accepted missions will appear here.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/volunteer.js') }}"></script>
+{% endblock %}

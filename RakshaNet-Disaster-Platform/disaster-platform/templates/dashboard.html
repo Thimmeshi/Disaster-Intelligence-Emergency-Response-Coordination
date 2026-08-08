@@ -1,0 +1,96 @@
+{% extends "base_app.html" %}
+{% block title %}Command Center — RakshaNet{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>National Command Center</h1>
+    <p>Live operational picture across all monitored regions · auto-refreshes every 15s</p>
+  </div>
+  <div style="display:flex; gap:10px;">
+    <span class="badge info"><span class="badge-dot info"></span> LIVE</span>
+  </div>
+</div>
+
+<div class="stat-grid" id="statGrid" style="margin-bottom:18px;">
+  <div class="card"><div class="card-title">Active Incidents</div><div class="card-value" id="statActive" style="color:var(--sig-crit);">—</div><div class="card-sub">Nationwide</div></div>
+  <div class="card"><div class="card-title">Population Affected</div><div class="card-value" id="statAffected">—</div><div class="card-sub">Estimated</div></div>
+  <div class="card"><div class="card-title">Available Ambulances</div><div class="card-value" id="statAmbulances" style="color:var(--sig-safe);">—</div><div class="card-sub">Across all hospitals</div></div>
+  <div class="card"><div class="card-title">Pending SOS</div><div class="card-value" id="statSOS" style="color:var(--sig-warn);">—</div><div class="card-sub">Awaiting dispatch</div></div>
+</div>
+
+<div class="grid-2" style="margin-bottom:18px;">
+  <div class="glass map-panel">
+    <div class="map-legend">
+      <span class="item"><span class="sw" style="background:var(--sig-crit);"></span>Critical incident</span>
+      <span class="item"><span class="sw" style="background:var(--sig-warn);"></span>Active incident</span>
+      <span class="item"><span class="sw" style="background:var(--sig-info);"></span>Hospital</span>
+      <span class="item"><span class="sw" style="background:var(--sig-safe);"></span>Shelter</span>
+      <span class="item"><span class="sw" style="background:#ff6bd6;"></span>SOS request</span>
+    </div>
+    <div id="map"></div>
+  </div>
+  <div class="glass" style="padding:20px;">
+    <div class="panel-title"><h3>Incidents by Type</h3><span class="muted mono">live</span></div>
+    <canvas id="typeChart" height="200"></canvas>
+    <div class="panel-title" style="margin-top:22px;"><h3>Shelter Capacity</h3></div>
+    <div id="shelterBars"></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="glass" style="padding:20px;">
+    <div class="panel-title"><h3>Active Incidents</h3><span class="muted mono" id="incidentCount">—</span></div>
+    <div class="list-scroll" id="incidentList"></div>
+  </div>
+  <div class="glass" style="padding:20px;">
+    <div class="panel-title"><h3>Live Alert Feed</h3><span class="muted mono">auto</span></div>
+    <div class="list-scroll" id="alertList"></div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-top:18px;">
+  <div class="glass" style="padding:20px; grid-column: 1 / -1;">
+    <div class="panel-title"><h3>Pending Volunteer Approvals</h3><span class="muted mono">{{ pending_volunteers|length }} waiting</span></div>
+    <div class="list-scroll">
+      {% for v in pending_volunteers %}
+      <div class="item-row" id="vol-{{ v.id }}">
+        <div class="top"><span class="title">{{ v.name }}</span><span class="badge info">Pending</span></div>
+        <div class="meta">{{ v.email }} · {{ v.phone or 'No phone' }}</div>
+        <div class="desc">{{ v.organization or 'Independent' }}</div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn btn-primary btn-sm approve-vol-btn" data-id="{{ v.id }}">Approve</button>
+          <button class="btn btn-ghost btn-sm decline-vol-btn" style="color:var(--sig-crit);" data-id="{{ v.id }}">Decline</button>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state"><div class="ico">✅</div><p>No volunteers waiting for approval.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-top:18px;">
+  <div class="glass" style="padding:20px; grid-column: 1 / -1;">
+    <div class="panel-title"><h3>Add New Hospital</h3></div>
+    <form id="addHospitalForm" style="display:flex; flex-direction:column; gap:12px; max-width:600px;">
+      <div class="form-row">
+        <div class="form-group"><label>Hospital Name</label><input class="input" type="text" id="addHospName" required></div>
+        <div class="form-group"><label>City</label><input class="input" type="text" id="addHospCity" required></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Latitude</label><input class="input" type="number" step="any" id="addHospLat" required></div>
+        <div class="form-group"><label>Longitude</label><input class="input" type="number" step="any" id="addHospLng" required></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Total Beds</label><input class="input" type="number" id="addHospBeds" value="100" required></div>
+        <div class="form-group"><label>ICU Beds</label><input class="input" type="number" id="addHospIcu" value="20" required></div>
+        <div class="form-group"><label>Ambulances</label><input class="input" type="number" id="addHospAmb" value="8" required></div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="align-self:flex-start;">Add Hospital to Network</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

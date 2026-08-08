@@ -1,0 +1,22 @@
+{% extends "base_app.html" %}
+{% block title %}Pending Approval — RakshaNet{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Pending Approval</h1>
+    <p>Your registration is currently under review.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="glass" style="padding:40px; text-align:center; grid-column: 1 / -1;">
+    <div style="font-size:48px; margin-bottom:16px;">⏳</div>
+    <h3 style="margin-bottom:12px;">Waiting for Government/Admin Approval</h3>
+    <p style="color:var(--text-1); max-width:600px; margin:0 auto; line-height:1.6;">
+      Thank you for registering with RakshaNet. For security and coordination reasons, new volunteer and hospital accounts must be approved by the authorities before accessing operational dashboards. 
+      <br><br>
+      Please check back later or wait for an update.
+    </p>
+  </div>
+</div>
+{% endblock %}

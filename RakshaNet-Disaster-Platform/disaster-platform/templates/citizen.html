@@ -1,0 +1,112 @@
+{% extends "base_app.html" %}
+{% block title %}My Safety Hub — RakshaNet{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>My Safety Hub</h1>
+    <p>Request help, find nearby shelters and hospitals, and track your requests.</p>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:18px;">
+  <div class="glass" style="padding:24px; border-color:rgba(255,59,92,0.3);">
+    <div class="panel-title"><h3 style="color:var(--sig-crit);">🆘 Request Emergency Help</h3></div>
+    <form id="sosForm">
+      <div class="form-row">
+        <div class="form-group"><label>Your name</label><input class="input" id="sos_name" value="{{ current_user.name }}" required></div>
+        <div class="form-group"><label>Phone number</label><input class="input" id="sos_phone" value="{{ current_user.phone or '' }}" required></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Type of help needed</label>
+          <select class="input" id="sos_type">
+            <option value="rescue">Rescue</option>
+            <option value="medical">Medical</option>
+            <option value="food">Food</option>
+            <option value="water">Water</option>
+            <option value="shelter">Shelter</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Number of people</label><input class="input" type="number" id="sos_people" value="1" min="1" required></div>
+      </div>
+      <div class="form-group"><label>Details</label><textarea class="input" id="sos_notes" rows="3" placeholder="Describe your situation..."></textarea></div>
+      <div class="glass-strong" style="padding:16px; margin-bottom:14px; border-color:rgba(63,208,247,0.18);">
+        <div class="panel-title" style="margin-bottom:10px;"><h3 style="font-size:15px; color:var(--sig-info);">📷 Capture live photo with GPS</h3></div>
+        <p style="font-size:12.5px; color:var(--text-1); margin-bottom:12px;">
+          Use the camera to capture a live photo. The current GPS location will be stamped on the image and attached to your SOS.
+        </p>
+        <div class="camera-grid">
+          <div class="camera-stage">
+            <video id="cameraStream" autoplay playsinline muted></video>
+            <div class="camera-overlay">
+              <span id="cameraGpsLabel">GPS: not captured yet</span>
+            </div>
+          </div>
+          <div class="camera-actions">
+            <button type="button" class="btn btn-primary btn-block" id="startCameraBtn">Start camera</button>
+            <button type="button" class="btn btn-ghost btn-block" id="capturePhotoBtn" disabled>Capture photo</button>
+            <button type="button" class="btn btn-ghost btn-block" id="retakePhotoBtn" disabled>Retake</button>
+            <button type="button" class="btn btn-ghost btn-block" id="useFileBtn">Use file upload instead</button>
+            <input class="input" type="file" id="sos_photo" accept="image/*" capture="environment" style="display:none;">
+            <div id="photoLocStatus" style="margin-top:8px; font-size:13px; color:var(--text-1);"></div>
+          </div>
+        </div>
+        <div id="photoPreview" style="margin-top:12px; display:none;">
+          <img id="photoPreviewImg" src="#" style="width:100%; max-width:360px; border-radius:12px; border:1px solid rgba(255,255,255,0.08); box-shadow:0 10px 26px rgba(0,0,0,0.35);"/>
+        </div>
+        <canvas id="photoCanvas" style="display:none;"></canvas>
+      </div>
+      <p style="font-size:12px; color:var(--text-2); margin-bottom:14px;" id="sos_location_hint">📍 Using your registered location. <a href="#" id="useGPS" style="color:var(--sig-info);">Use live GPS instead</a></p>
+      <button type="submit" class="btn btn-danger btn-block">Send SOS Request</button>
+    </form>
+    <div id="sosSuccess" style="display:none; margin-top:14px;" class="flash success">Your request has been sent. Nearby volunteers have been notified.</div>
+  </div>
+
+  <div class="glass" style="padding:20px;">
+    <div class="panel-title"><h3>My Requests</h3></div>
+    <div class="list-scroll" id="myRequests">
+      {% if my_sos %}
+        {% for s in my_sos %}
+        <div class="item-row spine {{ s.priority }}">
+          <div class="top"><span class="title">{{ s.request_type|capitalize }} request</span><span class="badge {{ s.status }}">{{ s.status }}</span></div>
+          <div class="meta">{{ s.created_at }} · {{ s.people_count }} people</div>
+          <div class="desc">{{ s.notes or "No additional notes" }}</div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state"><div class="ico">✅</div><p>No requests yet. Stay safe.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="glass" style="padding:20px;">
+    <div class="panel-title"><h3>Nearby Shelters</h3></div>
+    <div class="list-scroll">
+      {% for s in shelters %}
+      <div class="item-row">
+        <div class="top"><span class="title">{{ s.name }}</span><span class="badge info">{{ s.occupancy }}/{{ s.capacity }}</span></div>
+        <div class="meta">{{ s.city }}</div>
+        <div class="desc">{{ s.resources }}</div>
+        <div class="progress-bar" style="margin-top:6px;"><div style="width:{{ (100*s.occupancy/s.capacity)|round(1) }}%; background:var(--sig-info);"></div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="glass" style="padding:20px;">
+    <div class="panel-title"><h3>Nearby Hospitals</h3></div>
+    <div class="list-scroll">
+      {% for h in hospitals %}
+      <div class="item-row">
+        <div class="top"><span class="title">{{ h.name }}</span><span class="badge safe">{{ h.available_beds }} beds</span></div>
+        <div class="meta">{{ h.city }}</div>
+        <div class="desc">ICU available: {{ h.icu_available }} · Ambulances: {{ h.ambulances_available }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/citizen.js') }}"></script>
+{% endblock %}

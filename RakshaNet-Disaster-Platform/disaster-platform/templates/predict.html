@@ -1,0 +1,94 @@
+{% extends "base_app.html" %}
+{% block title %}AI Risk Engine — RakshaNet{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>AI Risk Engine</h1>
+    <p>Live inference against trained scikit-learn models — adjust inputs and the score updates in real time.</p>
+  </div>
+</div>
+
+<div class="role-tabs" id="modelTabs" style="max-width:520px; margin-bottom:22px;">
+  <div class="role-tab active" data-model="flood">🌊 Flood Risk</div>
+  <div class="role-tab" data-model="fire">🔥 Fire Risk</div>
+  <div class="role-tab" data-model="severity">🎯 Severity & Resources</div>
+</div>
+
+<div class="grid-2">
+  <div class="glass" style="padding:24px;">
+
+    <div id="floodForm" class="model-form">
+      <h3 style="margin-bottom:16px;">Flood Risk Inputs</h3>
+      <div class="form-group"><label>Rainfall — last 24h (mm)</label>
+        <input type="range" min="0" max="500" value="120" id="f_rainfall"><div class="range-row"><span>0</span><span id="f_rainfall_v">120 mm</span><span>500</span></div></div>
+      <div class="form-group"><label>River level above baseline (m)</label>
+        <input type="range" min="0" max="15" step="0.1" value="4" id="f_river"><div class="range-row"><span>0</span><span id="f_river_v">4.0 m</span><span>15</span></div></div>
+      <div class="form-group"><label>Soil saturation (%)</label>
+        <input type="range" min="0" max="100" value="55" id="f_soil"><div class="range-row"><span>0</span><span id="f_soil_v">55%</span><span>100</span></div></div>
+      <div class="form-group"><label>Site elevation (m)</label>
+        <input type="range" min="0" max="800" value="60" id="f_elev"><div class="range-row"><span>0</span><span id="f_elev_v">60 m</span><span>800</span></div></div>
+      <div class="form-group"><label>Drainage capacity (0=poor, 1=excellent)</label>
+        <input type="range" min="0" max="1" step="0.05" value="0.5" id="f_drain"><div class="range-row"><span>0</span><span id="f_drain_v">0.50</span><span>1</span></div></div>
+      <button class="btn btn-primary btn-block" id="runFlood">Run flood prediction</button>
+    </div>
+
+    <div id="fireForm" class="model-form" style="display:none;">
+      <h3 style="margin-bottom:16px;">Fire Risk Inputs</h3>
+      <div class="form-group"><label>Temperature (°C)</label>
+        <input type="range" min="10" max="48" value="34" id="fr_temp"><div class="range-row"><span>10</span><span id="fr_temp_v">34°C</span><span>48</span></div></div>
+      <div class="form-group"><label>Relative humidity (%)</label>
+        <input type="range" min="5" max="95" value="30" id="fr_hum"><div class="range-row"><span>5</span><span id="fr_hum_v">30%</span><span>95</span></div></div>
+      <div class="form-group"><label>Wind speed (km/h)</label>
+        <input type="range" min="0" max="90" value="20" id="fr_wind"><div class="range-row"><span>0</span><span id="fr_wind_v">20 km/h</span><span>90</span></div></div>
+      <div class="form-group"><label>Vegetation dryness index</label>
+        <input type="range" min="0" max="100" value="60" id="fr_veg"><div class="range-row"><span>0</span><span id="fr_veg_v">60</span><span>100</span></div></div>
+      <div class="form-group"><label>Days since last rainfall</label>
+        <input type="range" min="0" max="90" value="15" id="fr_days"><div class="range-row"><span>0</span><span id="fr_days_v">15</span><span>90</span></div></div>
+      <button class="btn btn-primary btn-block" id="runFire">Run fire prediction</button>
+    </div>
+
+    <div id="severityForm" class="model-form" style="display:none;">
+      <h3 style="margin-bottom:16px;">Incident Severity Inputs</h3>
+      <div class="form-group"><label>Population density (people/km²)</label>
+        <input type="range" min="50" max="12000" value="4000" id="s_pop"><div class="range-row"><span>50</span><span id="s_pop_v">4000</span><span>12000</span></div></div>
+      <div class="form-group"><label>Infrastructure vulnerability</label>
+        <input type="range" min="0" max="100" value="50" id="s_infra"><div class="range-row"><span>0</span><span id="s_infra_v">50</span><span>100</span></div></div>
+      <div class="form-group"><label>Hazard intensity reading</label>
+        <input type="range" min="0" max="100" value="55" id="s_hazard"><div class="range-row"><span>0</span><span id="s_hazard_v">55</span><span>100</span></div></div>
+      <div class="form-group"><label>Historical incidents (5yr, this area)</label>
+        <input type="range" min="0" max="15" value="3" id="s_hist"><div class="range-row"><span>0</span><span id="s_hist_v">3</span><span>15</span></div></div>
+      <div class="form-group"><label>Nearest responder distance (km)</label>
+        <input type="range" min="0.5" max="80" value="10" id="s_dist"><div class="range-row"><span>0.5</span><span id="s_dist_v">10 km</span><span>80</span></div></div>
+      <div class="form-group"><label>Affected population (for allocation sizing)</label>
+        <input class="input" type="number" id="s_affected" value="5000" min="1">
+      </div>
+      <button class="btn btn-primary btn-block" id="runSeverity">Run severity assessment</button>
+    </div>
+
+  </div>
+
+  <div class="glass" style="padding:24px; display:flex; flex-direction:column;">
+    <h3 style="margin-bottom:16px;">Model Output</h3>
+    <div id="resultEmpty" class="empty-state" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+      <div class="ico">🧠</div>
+      <p>Adjust the inputs and run a prediction to see the model's live output here.</p>
+    </div>
+    <div id="resultBody" style="display:none;">
+      <div style="text-align:center; padding:20px 0;">
+        <div class="card-title" id="resultLabel">RISK SCORE</div>
+        <div style="font-family:var(--font-display); font-size:56px; font-weight:700;" id="resultScore">—</div>
+        <span class="badge" id="resultBadge">—</span>
+      </div>
+      <div class="progress-bar" style="margin-bottom:20px;"><div id="resultBarFill" style="width:0%;"></div></div>
+      <div id="probBreakdown"></div>
+      <div id="resourceBlock" style="display:none; margin-top:10px;">
+        <div class="panel-title"><h3>Recommended Resource Allocation</h3></div>
+        <div class="grid-3" id="resourceCards" style="gap:10px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/predict.js') }}"></script>
+{% endblock %}

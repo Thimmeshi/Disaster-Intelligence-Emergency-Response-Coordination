@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}RakshaNet — Command Console{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛰️</text></svg>">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-mark"><span>🛰️</span></span>
+        RakshaNet
+      </a>
+      <nav style="display:flex; flex-direction:column; gap:2px;">
+        {% if current_user.role in ['government','admin'] %}
+          <a href="{{ url_for('dashboard') }}" class="side-link {{ 'active' if request.endpoint=='dashboard' }}"><span class="ico">🗺️</span>Command Center</a>
+        {% elif current_user.role == 'citizen' %}
+          <a href="{{ url_for('citizen_view') }}" class="side-link {{ 'active' if request.endpoint=='citizen_view' }}"><span class="ico">🧍</span>My Safety Hub</a>
+        {% elif current_user.role == 'hospital' %}
+          <a href="{{ url_for('hospital_view') }}" class="side-link {{ 'active' if request.endpoint=='hospital_view' }}"><span class="ico">🏥</span>Hospital Ops</a>
+        {% elif current_user.role == 'volunteer' %}
+          <a href="{{ url_for('volunteer_view') }}" class="side-link {{ 'active' if request.endpoint=='volunteer_view' }}"><span class="ico">🤝</span>Mission Board</a>
+          <a href="{{ url_for('predict_page') }}" class="side-link {{ 'active' if request.endpoint=='predict_page' }}"><span class="ico">🧠</span>AI Risk Engine</a>
+        {% endif %}
+
+        {%- set hidden_roles = ['citizen','hospital','government','admin','volunteer','pending_volunteer','pending_hospital'] -%}
+        {% if not current_user or (current_user.role not in hidden_roles) %}
+          <a href="{{ url_for('index') }}" class="side-link"><span class="ico">🌐</span>Public Site</a>
+        {% endif %}
+      </nav>
+      <div class="side-foot">
+        <div class="side-user">
+          <div class="avatar">{{ current_user.name[0] }}</div>
+          <div>
+            <div style="font-weight:600;">{{ current_user.name }}</div>
+            <div style="color:var(--text-2); font-size:11.5px; text-transform:capitalize;">{{ current_user.role }}</div>
+          </div>
+        </div>
+        <a href="{{ url_for('logout') }}" class="side-link" style="color:var(--sig-crit);"><span class="ico">⏻</span>Sign out</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/map.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

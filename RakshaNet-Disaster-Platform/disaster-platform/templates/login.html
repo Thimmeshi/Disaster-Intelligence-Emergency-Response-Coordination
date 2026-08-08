@@ -1,0 +1,60 @@
+{% extends "base_public.html" %}
+{% block title %}Sign in — RakshaNet{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="glass-strong auth-card reveal">
+    <h2>Sign in to RakshaNet</h2>
+    <p class="sub">Access your coordination dashboard.</p>
+
+    <div class="role-tabs" id="roleTabs">
+      <div class="role-tab" data-role="citizen">Citizen</div>
+      <div class="role-tab" data-role="government">Government</div>
+      <div class="role-tab" data-role="hospital">Hospital</div>
+      <div class="role-tab" data-role="volunteer">Volunteer</div>
+      <div class="role-tab" data-role="admin">Admin</div>
+    </div>
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="form-group">
+        <label>Email address</label>
+        <input class="input" type="email" name="email" id="emailField" placeholder="you@example.in" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input class="input" type="password" name="password" id="passField" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+    </form>
+
+    <div class="demo-hint">
+      DEMO ACCOUNT — auto-fills when you pick a role above<br>
+      Password for all demo accounts: <strong>password123</strong>
+    </div>
+
+    <p style="text-align:center; margin-top:20px; font-size:13px; color:var(--text-1);">
+      New here? <a href="{{ url_for('register') }}" style="color:var(--sig-info); font-weight:600;">Create an account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const demoEmails = {
+    citizen: "citizen@demo.in", government: "gov@demo.in",
+    hospital: "hospital@demo.in", volunteer: "volunteer@demo.in", admin: "admin@demo.in",
+  };
+  const tabs = document.querySelectorAll(".role-tab");
+  const emailField = document.getElementById("emailField");
+  const passField = document.getElementById("passField");
+
+  function selectRole(role) {
+    tabs.forEach(t => t.classList.toggle("active", t.dataset.role === role));
+    emailField.value = demoEmails[role] || "";
+    passField.value = "password123";
+  }
+  tabs.forEach(t => t.addEventListener("click", () => selectRole(t.dataset.role)));
+
+  const params = new URLSearchParams(window.location.search);
+  selectRole(params.get("role") || "citizen");
+</script>
+{% endblock %}
